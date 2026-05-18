@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediBot — AI Medical Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+
+<!-- ── Overlay (mobile) ──────────────────────────────────────────────────────── -->
+<div class="overlay" id="overlay"></div>
+
+<!-- ── End Chat Modal ────────────────────────────────────────────────────────── -->
+<div class="modal-backdrop" id="endChatModal">
+    <div class="modal">
+        <div class="modal-icon"><i class="fas fa-comment-medical"></i></div>
+        <h2 class="modal-title">End this chat?</h2>
+        <p class="modal-body">Are you done for now, or do you have more questions for MediBot?</p>
+        <div class="modal-actions">
+            <button class="modal-btn modal-btn-secondary" id="modalContinueBtn">
+                <i class="fas fa-arrow-right"></i> Continue Chat
+            </button>
+            <button class="modal-btn modal-btn-primary" id="modalEndBtn">
+                <i class="fas fa-check"></i> End Chat
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ── About Modal ────────────────────────────────────────────────────────────── -->
+<div class="modal-backdrop" id="aboutModal">
+    <div class="modal modal-wide">
+        <button class="modal-close" id="aboutModalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-icon"><i class="fas fa-heartbeat"></i></div>
+        <h2 class="modal-title">About MediBot</h2>
+        <div class="about-content">
+            <p>MediBot is an AI-powered medical chatbot built for educational and informational purposes.</p>
+            <div class="about-grid">
+                <div class="about-card"><i class="fas fa-stethoscope"></i><span>Symptom Analysis</span></div>
+                <div class="about-card"><i class="fas fa-first-aid"></i><span>First Aid Guide</span></div>
+                <div class="about-card"><i class="fas fa-brain"></i><span>Mental Health</span></div>
+                <div class="about-card"><i class="fas fa-weight"></i><span>BMI Calculator</span></div>
+                <div class="about-card"><i class="fas fa-pills"></i><span>Medicine Info</span></div>
+                <div class="about-card"><i class="fas fa-apple-alt"></i><span>Diet & Fitness</span></div>
+            </div>
+            <div class="about-tech">
+                <p><strong>Tech Stack:</strong> Python · Flask · HTML5 · CSS3 · JavaScript</p>
+                <p><strong>Version:</strong> 2.0.0 &nbsp;|&nbsp; <strong>Status:</strong> <span class="status-online">● Online</span></p>
+            </div>
+            <div class="about-disclaimer">
+                <i class="fas fa-shield-alt"></i>
+                <span>For informational purposes only. Not a substitute for professional medical advice.</span>
+            </div>
+        </div>
+        <button class="modal-btn modal-btn-primary" id="aboutModalOk">Got it!</button>
+    </div>
+</div>
+
+<!-- ── Sidebar ────────────────────────────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">
+            <i class="fas fa-heartbeat logo-icon"></i>
+            <span class="logo-text">MediBot</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Close sidebar">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <!-- Quick Actions -->
+    <nav class="sidebar-nav">
+        <p class="nav-label">Quick Actions</p>
+        <button class="nav-btn" id="navNewChat">
+            <i class="fas fa-plus-circle"></i><span>New Consultation</span>
+        </button>
+        <button class="nav-btn" id="navHealthTip">
+            <i class="fas fa-lightbulb"></i><span>Health Tips</span>
+        </button>
+        <button class="nav-btn" id="navHelp">
+            <i class="fas fa-question-circle"></i><span>Help & Features</span>
+        </button>
+        <button class="nav-btn" id="navAbout">
+            <i class="fas fa-info-circle"></i><span>About MediBot</span>
+        </button>
+        <button class="nav-btn nav-btn-danger" id="navEndChat">
+            <i class="fas fa-sign-out-alt"></i><span>End Chat</span>
+        </button>
+    </nav>
+
+    <!-- Symptoms -->
+    <div class="sidebar-section">
+        <p class="nav-label">Common Symptoms</p>
+        <div class="symptom-tags">
+            <button class="tag-btn" data-msg="I have a fever">🌡️ Fever</button>
+            <button class="tag-btn" data-msg="I have a headache">🤕 Headache</button>
+            <button class="tag-btn" data-msg="I have a cough">😷 Cough</button>
+            <button class="tag-btn" data-msg="I have chest pain">💔 Chest Pain</button>
+            <button class="tag-btn" data-msg="I feel nauseous">🤢 Nausea</button>
+            <button class="tag-btn" data-msg="I have back pain">🦴 Back Pain</button>
+            <button class="tag-btn" data-msg="I feel dizzy">😵 Dizziness</button>
+            <button class="tag-btn" data-msg="I feel tired and weak">😴 Fatigue</button>
+            <button class="tag-btn" data-msg="I have a sore throat">🗣️ Sore Throat</button>
+            <button class="tag-btn" data-msg="I have stomach pain">🤧 Stomach Pain</button>
+            <button class="tag-btn" data-msg="I cannot sleep">😶 Insomnia</button>
+            <button class="tag-btn" data-msg="I have a rash">🔴 Rash</button>
+        </div>
+    </div>
+
+    <!-- First Aid -->
+    <div class="sidebar-section">
+        <p class="nav-label">🚑 First Aid</p>
+        <div class="symptom-tags">
+            <button class="tag-btn tag-emergency" data-msg="First aid for heart attack">Heart Attack</button>
+            <button class="tag-btn tag-emergency" data-msg="First aid for stroke">Stroke</button>
+            <button class="tag-btn tag-emergency" data-msg="First aid for burns">Burns</button>
+            <button class="tag-btn tag-emergency" data-msg="First aid for choking">Choking</button>
+            <button class="tag-btn tag-emergency" data-msg="First aid for bleeding">Bleeding</button>
+            <button class="tag-btn tag-emergency" data-msg="First aid for fracture">Fracture</button>
+            <button class="tag-btn tag-emergency" data-msg="First aid for seizure">Seizure</button>
+        </div>
+    </div>
+
+    <!-- Health Tools -->
+    <div class="sidebar-section">
+        <p class="nav-label">🛠️ Health Tools</p>
+        <div class="symptom-tags">
+            <button class="tag-btn tag-tool" data-msg="Calculate my BMI">⚖️ BMI Check</button>
+            <button class="tag-btn tag-tool" data-msg="What is normal blood pressure?">❤️ Blood Pressure</button>
+            <button class="tag-btn tag-tool" data-msg="What is normal blood sugar?">🩸 Blood Sugar</button>
+            <button class="tag-btn tag-tool" data-msg="How many hours of sleep do I need?">😴 Sleep Guide</button>
+            <button class="tag-btn tag-tool" data-msg="How much water should I drink?">💧 Water Intake</button>
+            <button class="tag-btn tag-tool" data-msg="What is normal heart rate?">💓 Heart Rate</button>
+        </div>
+    </div>
+
+    <!-- Wellness -->
+    <div class="sidebar-section">
+        <p class="nav-label">🌿 Wellness</p>
+        <div class="symptom-tags">
+            <button class="tag-btn tag-wellness" data-msg="I am feeling stressed">😰 Stress</button>
+            <button class="tag-btn tag-wellness" data-msg="I have anxiety">😟 Anxiety</button>
+            <button class="tag-btn tag-wellness" data-msg="I am feeling sad and depressed">😢 Depression</button>
+            <button class="tag-btn tag-wellness" data-msg="Give me diet advice">🥗 Diet Advice</button>
+            <button class="tag-btn tag-wellness" data-msg="Give me exercise tips">🏃 Exercise Tips</button>
+            <button class="tag-btn tag-wellness" data-msg="Give me a health tip">💡 Health Tip</button>
+        </div>
+    </div>
+
+    <!-- Medicines -->
+    <div class="sidebar-section">
+        <p class="nav-label">💊 Medicines</p>
+        <div class="symptom-tags">
+            <button class="tag-btn tag-medicine" data-msg="Tell me about paracetamol">Paracetamol</button>
+            <button class="tag-btn tag-medicine" data-msg="Tell me about ibuprofen">Ibuprofen</button>
+            <button class="tag-btn tag-medicine" data-msg="Tell me about aspirin">Aspirin</button>
+            <button class="tag-btn tag-medicine" data-msg="Tell me about antibiotics">Antibiotics</button>
+        </div>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="disclaimer-box">
+            <i class="fas fa-shield-alt"></i>
+            <p>For informational purposes only. Not a substitute for professional medical advice.</p>
+        </div>
+    </div>
+</aside>
+
+<!-- ── Main Content ───────────────────────────────────────────────────────────── -->
+<main class="main-content" id="mainContent">
+
+    <!-- Header -->
+    <header class="chat-header">
+        <div class="header-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="bot-info">
+                <div class="bot-avatar">
+                    <i class="fas fa-user-md"></i>
+                    <span class="status-dot" id="statusDot"></span>
+                </div>
+                <div class="bot-details">
+                    <h1 class="bot-name">MediBot</h1>
+                    <p class="bot-status" id="botStatusText">AI Medical Assistant • Online</p>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="header-btn" id="headerHealthTip" title="Get a health tip">
+                <i class="fas fa-lightbulb"></i><span>Health Tip</span>
+            </button>
+            <button class="header-btn header-btn-danger" id="headerEndChat" title="End conversation">
+                <i class="fas fa-times-circle"></i><span>End Chat</span>
+            </button>
+            <button class="header-btn" id="resetBtn" title="New Conversation">
+                <i class="fas fa-redo-alt"></i><span>New Chat</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Chat Messages -->
+    <section class="chat-container" id="chatContainer" role="log" aria-live="polite" aria-label="Chat messages">
+
+        <!-- Welcome Message -->
+        <div class="message bot-message welcome-message" id="welcomeMessage">
+            <div class="message-avatar"><i class="fas fa-user-md"></i></div>
+            <div class="message-content">
+                <div class="message-bubble">
+                    <div class="welcome-header">
+                        <h2>Welcome to MediBot 👋</h2>
+                        <p>Your AI-powered Medical Assistant — just type how you feel!</p>
+                    </div>
+                    <div class="feature-grid">
+                        <div class="feature-card" data-msg="I have a fever and headache">
+                            <i class="fas fa-stethoscope"></i><span>Symptom Check</span>
+                        </div>
+                        <div class="feature-card" data-msg="First aid for burns">
+                            <i class="fas fa-first-aid"></i><span>First Aid</span>
+                        </div>
+                        <div class="feature-card" data-msg="I am feeling stressed">
+                            <i class="fas fa-brain"></i><span>Mental Health</span>
+                        </div>
+                        <div class="feature-card" data-msg="Calculate my BMI">
+                            <i class="fas fa-weight"></i><span>BMI Calculator</span>
+                        </div>
+                        <div class="feature-card" data-msg="Give me diet advice">
+                            <i class="fas fa-apple-alt"></i><span>Diet & Nutrition</span>
+                        </div>
+                        <div class="feature-card" data-msg="Give me exercise tips">
+                            <i class="fas fa-running"></i><span>Exercise Tips</span>
+                        </div>
+                    </div>
+                    <div class="disclaimer-inline">
+                        <i class="fas fa-info-circle"></i>
+                        <span>General health information only. Always consult a qualified healthcare professional for medical advice.</span>
+                    </div>
+                </div>
+                <div class="message-suggestions">
+                    <button class="suggestion-btn" data-msg="I have a fever and headache">I have fever &amp; headache</button>
+                    <button class="suggestion-btn" data-msg="First aid for burns">First aid for burns</button>
+                    <button class="suggestion-btn" data-msg="Calculate my BMI">Calculate my BMI</button>
+                    <button class="suggestion-btn" data-msg="I am feeling stressed">I feel stressed</button>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Typing Indicator -->
+    <div class="typing-indicator" id="typingIndicator" aria-hidden="true">
+        <div class="message-avatar"><i class="fas fa-user-md"></i></div>
+        <div class="typing-bubble"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- Input Area -->
+    <footer class="input-area">
+        <div class="autocomplete-panel" id="autocompletePanel" role="listbox" aria-label="Suggestions"></div>
+        <div class="input-container">
+            <button class="voice-btn" id="voiceBtn" title="Speak your symptoms" aria-label="Voice input">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <textarea
+                id="userInput"
+                class="message-input"
+                placeholder="Type how you feel… e.g. 'my head hurts' or 'I have fever'"
+                rows="1"
+                maxlength="500"
+                aria-label="Type your message"
+                autocomplete="off"
+                spellcheck="true"
+            ></textarea>
+            <div class="input-actions">
+                <span class="char-count" id="charCount">0/500</span>
+                <button class="send-btn" id="sendBtn" aria-label="Send message" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+        <p class="input-disclaimer">
+            <i class="fas fa-lock"></i>
+            MediBot is for informational purposes only. Not a substitute for professional medical advice.
+        </p>
+    </footer>
+
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+</body>
+</html>
